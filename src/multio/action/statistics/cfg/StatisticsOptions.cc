@@ -1,6 +1,11 @@
 
 #include "multio/action/statistics/cfg/StatisticsOptions.h"
 
+#include <stdexcept>
+#include <string>
+
+#include "eckit/exception/Exceptions.h"
+
 namespace multio::action::statistics {
 
 
@@ -62,7 +67,26 @@ void StatisticsOptions::parseUseDateTime(const eckit::LocalConfiguration& cfg) {
 
 void StatisticsOptions::parseStepFrequency(const eckit::LocalConfiguration& cfg) {
     // Distance in steps between two messages
-    stepFreq_ = cfg.getLong("step-frequency", 1L);
+    // The value may be a string when it comes from a substituted plan variable (e.g. '{MULTIO_NEMO_NN_FSBC}')
+    if (cfg.has("step-frequency") && cfg.isString("step-frequency")) {
+        const std::string str = cfg.getString("step-frequency");
+        try {
+            std::size_t pos = 0;
+            stepFreq_ = std::stol(str, &pos);
+            if (pos != str.size()) {
+                throw std::invalid_argument{str};
+            }
+        }
+        catch (const std::exception&) {
+            throw eckit::UserError{"Statistics option \"step-frequency\" is not an integer: " + str, Here()};
+        }
+    }
+    else {
+        stepFreq_ = cfg.getLong("step-frequency", 1L);
+    }
+    if (stepFreq_ < 1) {
+        throw eckit::UserError{"Statistics option \"step-frequency\" must be positive", Here()};
+    }
 };
 
 void StatisticsOptions::parseTimeStep(const eckit::LocalConfiguration& cfg) {
