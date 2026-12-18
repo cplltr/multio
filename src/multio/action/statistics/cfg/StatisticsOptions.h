@@ -17,6 +17,7 @@ class StatisticsOptions {
 private:
     // Default values for configurations
     long stepFreq_;
+    bool forceStepFreq_;
     long timeStep_;
     bool solverSendInitStep_;
     bool readRestart_;
@@ -39,6 +40,7 @@ private:
     void parseUseDateTime(const eckit::LocalConfiguration& cfg);
     void parseCheckMissingValues(const eckit::LocalConfiguration& cfg);
     void parseStepFrequency(const eckit::LocalConfiguration& cfg);
+    void parseForceStepFrequency(const eckit::LocalConfiguration& cfg);
     void parseTimeStep(const eckit::LocalConfiguration& cfg);
     void parseInitialConditionPresent(const eckit::LocalConfiguration& cfg);
     void parseWriteRestart(const eckit::LocalConfiguration& cfg);
@@ -71,6 +73,7 @@ public:
 
     // Default values
     long stepFreq() const;
+    bool forceStepFreq() const;
     long timeStep() const;
     bool solver_send_initial_condition() const;
     bool readRestart() const;

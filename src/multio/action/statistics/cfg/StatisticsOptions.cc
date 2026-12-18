@@ -11,6 +11,7 @@ namespace multio::action::statistics {
 
 StatisticsOptions::StatisticsOptions(const config::ComponentConfiguration& compConf) :
     stepFreq_{1},
+    forceStepFreq_{false},
     timeStep_{3600},
     solverSendInitStep_{false},
     readRestart_{false},
@@ -38,6 +39,7 @@ StatisticsOptions::StatisticsOptions(const config::ComponentConfiguration& compC
         const auto& options = compConf.parsedConfig().getSubConfiguration("options");
         parseUseDateTime(options);
         parseStepFrequency(options);
+        parseForceStepFrequency(options);
         parseTimeStep(options);
         parseInitialConditionPresent(options);
         parseWriteRestart(options);
@@ -87,6 +89,13 @@ void StatisticsOptions::parseStepFrequency(const eckit::LocalConfiguration& cfg)
     if (stepFreq_ < 1) {
         throw eckit::UserError{"Statistics option \"step-frequency\" must be positive", Here()};
     }
+};
+
+void StatisticsOptions::parseForceStepFrequency(const eckit::LocalConfiguration& cfg) {
+    // If true, the "step-frequency" option is used for every message, even when the message
+    // carries its own "step-frequency" metadata. Used when a solver sends a group of fields
+    // less often than it declares (e.g. NEMO surface/sea-ice fields every nn_fsbc steps).
+    forceStepFreq_ = cfg.getBool("force-step-frequency", false);
 };
 
 void StatisticsOptions::parseTimeStep(const eckit::LocalConfiguration& cfg) {
@@ -249,6 +258,10 @@ const std::string& StatisticsOptions::logPrefix() const {
 
 long StatisticsOptions::stepFreq() const {
     return stepFreq_;
+};
+
+bool StatisticsOptions::forceStepFreq() const {
+    return forceStepFreq_;
 };
 
 

@@ -168,6 +168,9 @@ void StatisticsConfiguration::readTimeStep(const message::Metadata& md, const St
 };
 
 void StatisticsConfiguration::readStepFrequency(const message::Metadata& md, const StatisticsOptions& opt) {
+    if (opt.forceStepFreq()) {
+        return;  // keep the value of the "step-frequency" option
+    }
     stepFreq_ = md.getOpt<std::int64_t>(dm::legacy::StepFrequency).value_or(stepFreq_);
 };
 
