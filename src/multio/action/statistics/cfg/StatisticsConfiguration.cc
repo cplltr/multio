@@ -286,7 +286,18 @@ eckit::DateTime StatisticsConfiguration::getNext() const {
 
 
 eckit::DateTime StatisticsConfiguration::computeWinStart() const {
-    winStart_ = opt_.solver_send_initial_condition() ? curr() : prev();
+    if (opt_.solver_send_initial_condition()) {
+        winStart_ = curr();
+    }
+    else if (opt_.forceStepFreq()) {
+        // Only used to create the first window of a field. With a forced step frequency the first message after a
+        // restart would otherwise reach back stepFreq steps, before the restart point and into the previous window:
+        // start one model step before the first message instead.
+        winStart_ = epoch() + static_cast<eckit::Second>(std::max((step_ - 1), 0L) * timeStep_);
+    }
+    else {
+        winStart_ = prev();
+    }
     computeWinStart_ = std::bind(&StatisticsConfiguration::getWinStart, this);
     return winStart_;
 };
