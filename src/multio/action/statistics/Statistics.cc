@@ -265,6 +265,18 @@ message::Metadata Statistics::outputMetadata(const message::Metadata& inputMetad
     md.set("startStepInHours", win.creationPointInHours());
     md.set("endStepInHours", win.endPointInHours());
 
+    // With a forced step frequency the window is closed by the last sample before its end
+    // (e.g. step 766 for a daily window ending at step 768). Report the end of the window, as for
+    // fields sent every step, so that downstream statistics (monthly from daily) open the right
+    // window, also after a restart.
+    if (opt_.forceStepFreq()) {
+        const auto endStep = win.endPointInSteps();
+        md.set(dm::legacy::Step, endStep);
+        if (md.find(dm::legacy::EndStep) != md.end()) {
+            md.set(dm::legacy::EndStep, endStep);
+        }
+    }
+
     return md;
 }
 
